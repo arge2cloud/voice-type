@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>İletişim Formu - Sesli Destekli</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .form-container {
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+    padding: 40px;
+    width: 100%;
+    max-width: 560px;
+  }
+
+  h1 {
+    color: #333;
+    margin-bottom: 8px;
+    font-size: 26px;
+  }
+
+  .subtitle {
+    color: #777;
+    margin-bottom: 28px;
+    font-size: 14px;
+  }
+
+  .form-row {
+    display: flex;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+
+  .form-group {
+    flex: 1;
+    margin-bottom: 16px;
+  }
+
+  label {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    color: #444;
+    margin-bottom: 6px;
+  }
+
+  input, textarea {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1.5px solid #e1e4e8;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+
+  input:focus, textarea:focus {
+    border-color: #667eea;
+    box-shadow: 0 0 0 3px rgba(102,126,234,0.15);
+  }
+
+  textarea {
+    resize: vertical;
+    min-height: 140px;
+    padding-right: 50px;
+  }
+
+  .textarea-wrapper {
+    position: relative;
+  }
+
+  .mic-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 36px;
+    height: 36px;
+    border: none;
+    border-radius: 50%;
+    background: #f0f2f5;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+  }
+
+  .mic-btn:hover {
+    background: #e4e6eb;
+    transform: scale(1.05);
+  }
+
+  .mic-btn svg {
+    width: 18px;
+    height: 18px;
+    fill: #555;
+  }
+
+  .mic-btn.active {
+    background: #ff4757;
+    animation: pulse 1.2s infinite;
+  }
+
+  .mic-btn.active svg {
+    fill: #fff;
+  }
+
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 rgba(255,71,87,0.6); }
+    70%  { box-shadow: 0 0 0 12px rgba(255,71,87,0); }
+    100% { box-shadow: 0 0 0 0 rgba(255,71,87,0); }
+  }
+
+  .status {
+    font-size: 12px;
+    margin-top: 6px;
+    color: #888;
+    min-height: 16px;
+  }
+
+  .status.listening { color: #ff4757; font-weight: 600; }
+  .status.error     { color: #c0392b; }
+
+  .submit-btn {
+    width: 100%;
+    padding: 13px;
+    background: linear-gradient(135deg, #4c51bf, #6b3fa0);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 8px;
+    transition: transform 0.15s, box-shadow 0.2s;
+  }
+
+  .submit-btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 20px rgba(102,126,234,0.4);
+  }
+
+  @media (max-width: 500px) {
+    .form-row { flex-direction: column; gap: 0; }
+    .form-container { padding: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="form-container">
+  <h1>İletişim Formu</h1>
+  <p class="subtitle">🎤 Mesaj kutusundaki mikrofon simgesine tıklayarak sesli yazabilirsiniz.</p>
+
+  <form id="contactForm">
+    <div class="form-row">
+      <div class="form-group">
+        <label for="name">Ad Soyad</label>
+        <input type="text" id="name" name="name" required placeholder="Adınız Soyadınız">
+      </div>
+      <div class="form-group">
+        <label for="email">E-posta</label>
+        <input type="email" id="email" name="email" required placeholder="ornek@mail.com">
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label for="subject">Konu</label>
+      <input type="text" id="subject" name="subject" placeholder="Mesajınızın konusu">
+    </div>
+
+    <div class="form-group">
+      <label for="message">Mesaj</label>
+      <div class="textarea-wrapper">
+        <textarea id="message" name="message" required placeholder="Mesajınızı yazın veya mikrofon ile sesli girin..."></textarea>
+        <button type="button" class="mic-btn" id="micBtn" title="Sesli giriş başlat/durdur" aria-label="Sesli giriş başlat/durdur" aria-pressed="false">
+          <svg viewBox="0 0 24 24">
+            <path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.49 6-3.31 6-6.72h-1.7z"/>
+          </svg>
+        </button>
+      </div>
+      <div class="status" id="status" aria-live="polite"></div>
+    </div>
+
+    <button type="submit" class="submit-btn">Gönder</button>
+  </form>
+</div>
+
+<script>
+  const micBtn   = document.getElementById('micBtn');
+  const message  = document.getElementById('message');
+  const status   = document.getElementById('status');
+  const form     = document.getElementById('contactForm');
+
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  let recognition = null;
+  let isListening = false;
+
+  if (SpeechRecognition) {
+    recognition = new SpeechRecognition();
+    recognition.lang            = 'tr-TR';
+    recognition.continuous      = true;
+    recognition.interimResults  = true;
+
+    recognition.onstart = () => {
+      isListening = true;
+      micBtn.classList.add('active');
+      micBtn.setAttribute('aria-pressed', 'true');
+      status.textContent = '🎙️ Dinleniyor... Konuşmaya başlayın.';
+      status.className = 'status listening';
+    };
+
+    recognition.onresult = (event) => {
+      let interimTranscript = '';
+      let finalTranscript   = '';
+
+      for (let i = event.resultIndex; i < event.results.length; i++) {
+        const transcript = event.results[i][0].transcript;
+        if (event.results[i].isFinal) {
+          finalTranscript += transcript + ' ';
+        } else {
+          interimTranscript += transcript;
+        }
+      }
+
+      if (finalTranscript) {
+        // İmleç konumuna ekle; kelimeler yapışmasın diye gerekirse boşluk koy
+        const start  = message.selectionStart ?? message.value.length;
+        const end    = message.selectionEnd   ?? message.value.length;
+        const before = message.value.substring(0, start);
+        const after  = message.value.substring(end);
+        const text   = finalTranscript.trim();
+        const lead   = before && !/\s$/.test(before) ? ' ' : '';
+        const trail  = after && !/^\s/.test(after) ? ' ' : '';
+        message.value = before + lead + text + trail + after;
+        const caret = (before + lead + text).length;
+        message.setSelectionRange(caret, caret);
+        message.scrollTop = message.scrollHeight;
+      }
+
+      // Ara sonucu canlı göster
+      if (isListening) {
+        status.textContent = interimTranscript
+          ? '🎙️ ' + interimTranscript
+          : '🎙️ Dinleniyor... Konuşmaya başlayın.';
+      }
+    };
+
+    recognition.onerror = (event) => {
+      // Sessizlik ve iptal normal durumlar: dinleme onend ile yeniden başlar
+      if (event.error === 'no-speech' || event.error === 'aborted') return;
+      let msg = '❌ Ses tanıma hatası: ';
+      switch (event.error) {
+        case 'not-allowed':  msg += 'Mikrofon izni reddedildi.'; break;
+        case 'no-speech':    msg += 'Konuşma algılanamadı.'; break;
+        case 'audio-capture':msg += 'Mikrofon bulunamadı.'; break;
+        case 'network':      msg += 'Ağ hatası.'; break;
+        default:             msg += event.error;
+      }
+      status.textContent = msg;
+      status.className = 'status error';
+      stopListening();
+    };
+
+    recognition.onend = () => {
+      if (isListening) {
+        // Otomatik kapanırsa tekrar başlat (continuous modda)
+        try { recognition.start(); } catch(e) { stopListening(); }
+      }
+    };
+  } else {
+    micBtn.disabled = true;
+    micBtn.title    = 'Tarayıcınız ses tanımayı desteklemiyor';
+    status.textContent = '⚠️ Bu tarayıcı sesli giriş desteklemiyor. Chrome veya Edge kullanın.';
+  }
+
+  function startListening() {
+    if (!recognition) return;
+    try {
+      recognition.start();
+    } catch (e) {
+      // Zaten çalışıyorsa
+    }
+  }
+
+  function stopListening() {
+    isListening = false;
+    micBtn.classList.remove('active');
+    micBtn.setAttribute('aria-pressed', 'false');
+    if (recognition) {
+      try { recognition.stop(); } catch(e) {}
+    }
+    if (status.className !== 'status error') {
+      status.textContent = '';
+      status.className = 'status';
+    }
+  }
+
+  micBtn.addEventListener('click', () => {
+    if (isListening) {
+      stopListening();
+    } else {
+      startListening();
+    }
+  });
+
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    stopListening();
+    const f = form.elements;
+    alert('Form gönderildi!\n\nAd: ' + f.name.value +
+          '\nE-posta: ' + f.email.value +
+          '\nKonu: ' + f.subject.value +
+          '\nMesaj: ' + f.message.value);
+    form.reset();
+  });
+</script>
+
+</body>
+</html>
